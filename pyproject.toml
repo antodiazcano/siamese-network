@@ -1,7 +1,7 @@
 [project]
-name = "template-project"
+name = "siamese-network"
 version = "0.1.0"
-description = "Add your description here"
+description = "Building a siamese network."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -10,20 +10,25 @@ dependencies = [
     "complexipy>=5.4.1",
     "flake8>=7.3.0",
     "flake8-pyproject>=1.2.4",
-    "idna==3.15",
+    "ipykernel>=7.3.0",
     "isort>=8.0.1",
-    "mkdocs>=1.6.1",
-    "mkdocs-material>=9.7.6",
+    "matplotlib>=3.11.0",
     "mypy>=2.1.0",
+    "numpy>=2.5.0",
     "pylint>=4.0.5",
-    "pymdown-extensions==10.21.3",
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
     "ruff>=0.15.12",
+    "scikit-learn>=1.9.0",
+    "torch>=2.12.1",
+    "torchvision>=0.27.1",
 ]
 
 [[tool.mypy.overrides]]
-module = ""
+module = [
+    "sklearn.*",
+    "torchvision.*"
+]
 ignore_missing_imports = true
 
 [tool.flake8]
