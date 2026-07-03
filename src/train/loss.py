@@ -1,53 +1,45 @@
-"""Contrastive loss for Siamese Network training."""
+"""Triplet loss for Siamese/Triplet Network training."""
 
 import torch
 from torch import nn
 
 
-class ContrastiveLoss(nn.Module):
-    """Contrastive loss for a Siamese Network.
+class TripletLoss(nn.Module):
+    """Triplet loss for a Siamese/Triplet Network.
 
-    Given a pair of L2-normalized embeddings and a binary label, the loss
-    encourages similar pairs to be close and dissimilar pairs to be separated
-    by at least ``margin`` in Euclidean distance.
+    Given distances between positive and negative pairs, the loss encourages the anchor
+    to be closer to the pos example than to the negative example by at least a margin.
     """
 
     def __init__(self, margin: float = 1.0) -> None:
         """Constructor of the class.
 
         Args:
-            margin: Margin for dissimilar pairs. Default is 1.0. Note that if embeddings
-                are normalized, the maximum distance is 2.
-                If we choose 2, dissimilar pairs always receive a gradient pushing them
-                apart, with no 'good enough' zone. However, this can destabilize
-                training: the network spends gradient budget pushing already-distant
-                pairs even further instead of focusing on hard negatives near the
-                decision boundary. Therefore, 1.0 is a reasonable default.
+            margin: Margin by which the dissimilar pair distance should exceed the
+                similar pair distance. Note that if embeddings are normalized, scaling
+                considerations apply just like in contrastive loss.
         """
 
         super().__init__()
 
         self.margin = margin
 
-    def forward(self, distances: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
-        """Compute the mean contrastive loss over a batch.
+    def forward(
+        self, distance_pos: torch.Tensor, distance_neg: torch.Tensor
+    ) -> torch.Tensor:
+        """Compute the mean triplet loss over a batch.
 
         Args:
-            distances: Distance between each pair of images. Dimensions: [batch].
-            labels: Binary labels of shape. Dimensions: [batch].
+            distance_pos: Distance between positive images. Dimensions: [batch].
+            distance_neg: Distance between negative images. Dimensions: [batch].
 
         Returns:
-            Scalar tensor with the mean contrastive loss for the batch.
+            Scalar tensor with the mean triplet loss for the batch.
         """
 
-        similar_loss = (1 - labels) * 0.5 * distances**2
-        dissimilar_loss = (
-            labels
-            * 0.5
-            * torch.max(
-                torch.tensor(0.0, device=distances.device), self.margin - distances
-            )
-            ** 2
+        losses = torch.max(
+            torch.tensor(0.0, device=distance_pos.device),
+            distance_pos - distance_neg + self.margin,
         )
 
-        return (similar_loss + dissimilar_loss).mean()
+        return losses.mean()

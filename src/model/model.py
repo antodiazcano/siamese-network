@@ -41,7 +41,7 @@ class SiameseNetwork(nn.Module):
 
         return backbone
 
-    def _embed(self, x: torch.Tensor) -> torch.Tensor:
+    def embed(self, x: torch.Tensor) -> torch.Tensor:
         """Compute an L2-normalized embedding for a single image batch.
 
         Args:
@@ -68,8 +68,8 @@ class SiameseNetwork(nn.Module):
             Distance between the embeddings of the images.
         """
 
-        emb_1 = self._embed(x_1)
-        emb_2 = self._embed(x_2)
+        emb_1 = self.embed(x_1)
+        emb_2 = self.embed(x_2)
 
         # pylint: disable=not-callable
         distance = torch.nn.functional.pairwise_distance(emb_1, emb_2)

@@ -2,13 +2,14 @@
 
 import matplotlib.pyplot as plt
 import torch
+from torch import nn
 from torch.utils.data import DataLoader, random_split
 
 from src.config import config
-from src.data.dataset import SiameseLFWDataset
+from src.data.dataset import TripletLFWDataset
 from src.model.model import SiameseNetwork
 from src.train.early_stopping import EarlyStopping
-from src.train.loss import ContrastiveLoss
+from src.train.loss import TripletLoss
 
 
 class Trainer:
@@ -28,7 +29,7 @@ class Trainer:
             filter(lambda p: p.requires_grad, self.model.parameters()),
             config.training.lr,
         )
-        self.criterion = ContrastiveLoss(margin=config.training.margin)
+        self.criterion = TripletLoss(margin=config.training.margin)
         self.early_stopping = EarlyStopping(
             config.training.patience_early_stopping,
             delta=config.training.delta_early_stopping,
@@ -43,7 +44,7 @@ class Trainer:
         """
 
         # Load full dataset
-        full_train_dataset = SiameseLFWDataset(
+        full_train_dataset = TripletLFWDataset(
             root=config.paths.data_root, split="train"
         )
 
@@ -78,16 +79,22 @@ class Trainer:
         self.model.train()
         total_loss = 0.0
 
-        for img_1, img_2, label in train_loader:
-            # Forward
-            img_1 = img_1.to(config.training.device)
-            img_2 = img_2.to(config.training.device)
-            label = label.to(config.training.device)
-            distances = self.model(img_1, img_2)
-            # Compute loss
-            loss = self.criterion(distances, label)
+        for anchor, positive, negative in train_loader:
+            anchor = anchor.to(config.training.device)
+            positive = positive.to(config.training.device)
+            negative = negative.to(config.training.device)
+
+            emb_a = self.model.embed(anchor)
+            emb_p = self.model.embed(positive)
+            emb_n = self.model.embed(negative)
+
+            # pylint: disable=not-callable
+            dist_pos = nn.functional.pairwise_distance(emb_a, emb_p)
+            dist_neg = nn.functional.pairwise_distance(emb_a, emb_n)
+
+            loss = self.criterion(dist_pos, dist_neg)
             total_loss += loss.item()
-            # Optimize
+
             loss.backward()
             self.optimizer.step()
             self.optimizer.zero_grad()
@@ -105,14 +112,20 @@ class Trainer:
         self.model.eval()
         total_loss = 0.0
 
-        for img_1, img_2, label in val_loader:
-            # Forward
-            img_1 = img_1.to(config.training.device)
-            img_2 = img_2.to(config.training.device)
-            label = label.to(config.training.device)
-            distances = self.model(img_1, img_2)
-            # Compute loss
-            loss = self.criterion(distances, label)
+        for anchor, positive, negative in val_loader:
+            anchor = anchor.to(config.training.device)
+            positive = positive.to(config.training.device)
+            negative = negative.to(config.training.device)
+
+            emb_a = self.model.embed(anchor)
+            emb_p = self.model.embed(positive)
+            emb_n = self.model.embed(negative)
+
+            # pylint: disable=not-callable
+            dist_pos = nn.functional.pairwise_distance(emb_a, emb_p)
+            dist_neg = nn.functional.pairwise_distance(emb_a, emb_n)
+
+            loss = self.criterion(dist_pos, dist_neg)
             total_loss += loss.item()
 
         self.training_history["valid"].append(total_loss / len(val_loader))

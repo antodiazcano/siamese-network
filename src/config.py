@@ -1,6 +1,7 @@
 """Script to define the configuration of the project."""
 
 from dataclasses import dataclass
+
 import torch
 
 
@@ -40,7 +41,7 @@ class TrainingConfig:
     lr = 1e-3
     margin = 1.0
     batch_size = 32
-    epochs = 10
+    epochs = 20
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
