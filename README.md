@@ -6,6 +6,8 @@ A PyTorch implementation of a Siamese Network using a frozen EfficientNet-B0 bac
 
 Given two face images, the network predicts whether they belong to the same person. Both images pass through a **shared** EfficientNet-B0 backbone (fully frozen) followed by a trainable linear projection to a 128-dimensional L2-normalized embedding space. The model is trained with a contrastive loss: similar pairs are pulled together, dissimilar pairs are pushed apart beyond a margin.
 
+![](images/architecture.png)
+
 ## Features
 
 - **Contrastive loss** with configurable margin
