@@ -7,9 +7,9 @@ from torch import nn
 class ContrastiveLoss(nn.Module):
     """Contrastive loss for a Siamese Network.
 
-    Given a pair of L2-normalized embeddings and a binary label, the loss
-    encourages similar pairs to be close and dissimilar pairs to be separated
-    by at least ``margin`` in Euclidean distance.
+    Given a pair of L2-normalized embeddings and a binary label, the loss encourages
+    similar pairs to be close and dissimilar pairs to be separated by at least 'margin'
+    in Euclidean distance.
     """
 
     def __init__(self, margin: float = 1.0) -> None:

@@ -1,4 +1,4 @@
-"""Utility functions for evaluation and visualisation of the Siamese Network."""
+"""Utility functions for evaluation and visualization of the Siamese Network."""
 
 import pathlib
 
