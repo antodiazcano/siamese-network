@@ -83,7 +83,7 @@ def evaluate() -> None:
 def main() -> None:
     """Trains the model and evaluates it."""
 
-    train()
+    # train()
     evaluate()
 
 

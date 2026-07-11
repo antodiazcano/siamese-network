@@ -1,10 +1,10 @@
 # Siamese Network for Face Verification
 
-A PyTorch implementation of a Siamese Network using a frozen EfficientNet-B0 backbone for face verification on the Labeled Faces in the Wild (LFW) dataset.
+A PyTorch implementation of a Siamese Network using a frozen ResNet-18 backbone for face verification on the Labeled Faces in the Wild (LFW) dataset.
 
 ## Overview
 
-Given two face images, the network predicts whether they belong to the same person. Both images pass through a **shared** EfficientNet-B0 backbone (fully frozen) followed by a trainable linear projection to a 128-dimensional L2-normalized embedding space. The model is trained with a contrastive loss: similar pairs are pulled together, dissimilar pairs are pushed apart beyond a margin.
+Given two face images, the network predicts whether they belong to the same person. Both images pass through a **shared** ResNet-18 backbone (fully frozen) followed by a trainable linear projection to a 128-dimensional L2-normalized embedding space. The model is trained with a contrastive loss: similar pairs are pulled together, dissimilar pairs are pushed apart beyond a margin.
 
 ![](images/architecture.png)
 
@@ -44,7 +44,7 @@ src/
 ├── data/
 │   └── dataset.py        # SiameseLFWDataset (LFW pairs)
 ├── model/
-│   └── model.py          # SiameseNetwork (EfficientNet-B0 backbone)
+│   └── model.py          # SiameseNetwork (ResNet-18 backbone)
 └── train/
     ├── loss.py           # ContrastiveLoss
     ├── early_stopping.py # Early stopping callback
